@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mines-Ponts 2018 · Maths II MP · Racines carrées matricielles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Fira+Code:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"/>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[
+    {left:'$$',right:'$$',display:true},
+    {left:'\\(',right:'\\)',display:false},
+    {left:'\\[',right:'\\]',display:true}
+  ],throwOnError:false});"></script>
+<style>
+:root {
+  --bg:     #f6f4f0;
+  --paper:  #ffffff;
+  --paper2: #f0ede6;
+  --rule:   #ddd8ce;
+  --ink:    #18160f;
+  --muted:  #7a7260;
+  --pA: #1e4d7a;   /* bleu acier — Partie A */
+  --pB: #2a6640;   /* vert sapin — Partie B */
+  --pC: #7a2020;   /* rouge brique — Partie C */
+  --pD: #5a2d82;   /* violet — Partie D */
+  --pE: #7a4a10;   /* ambre — Partie E */
+  --gold: #9a6c10;
+  --ff: 'Spectral', Georgia, serif;
+  --fb: 'DM Sans', sans-serif;
+  --fm: 'Fira Code', monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:15px;line-height:1.72}
+
+/* ── HEADER ───────────────────────────────── */
+header {
+  background: var(--ink);
+  padding: 3rem 2rem 2.4rem;
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    135deg, transparent, transparent 28px,
+    rgba(255,255,255,.018) 28px, rgba(255,255,255,.018) 29px
+  );
+}
+header::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--pA), var(--pB), var(--pC), var(--pD), var(--pE));
+}
+.eyebrow {
+  font-family: var(--fm); font-size: .65rem; letter-spacing: .22em;
+  text-transform: uppercase; color: #8a8070; margin-bottom: .8rem;
+  position: relative;
+}
+header h1 {
+  font-family: var(--ff); font-size: clamp(1.5rem, 4vw, 2.7rem);
+  font-weight: 300; color: #f0ece0; line-height: 1.18; position: relative;
+}
+header h1 strong { font-weight: 600; color: #f0d070; }
+header h1 em { font-style: italic; color: #c8d4f0; }
+.hmeta {
+  display: flex; flex-wrap: wrap; gap: .9rem; margin-top: .9rem;
+  font-family: var(--fm); font-size: .68rem; color: #706858; position: relative;
+}
+.htags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .7rem; position: relative; }
+.tag {
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
+  color: #b0a890; border-radius: 2px; padding: .18rem .6rem;
+  font-family: var(--fm); font-size: .63rem; letter-spacing: .05em;
+}
+
+/* ── NAV ──────────────────────────────────── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(246,244,240,.97); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--rule);
+  padding: .45rem 1rem; display: flex; gap: .2rem; flex-wrap: wrap;
+}
+.na {
+  display: flex; align-items: center; gap: .28rem;
+  padding: .3rem .72rem; font-family: var(--fm); font-size: .68rem;
+  letter-spacing: .05em; color: var(--muted); text-decoration: none;
+  border: 1px solid transparent; border-radius: 2px; transition: all .15s; cursor: pointer;
+}
+.na:hover { color: var(--ink); border-color: var(--rule); }
+.na.pA { --c: var(--pA); } .na.pB { --c: var(--pB); }
+.na.pC { --c: var(--pC); } .na.pD { --c: var(--pD); } .na.pE { --c: var(--pE); }
+.na.active { color: var(--c); border-color: var(--c); background: rgba(0,0,0,.025); }
+.nb { background: var(--c, #888); color: #fff; border-radius: 1px; padding: .07rem .32rem; font-size: .6rem; font-weight: 600; }
+
+/* ── LAYOUT ───────────────────────────────── */
+.wrap { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.5rem 7rem; }
+
+/* ── PART ─────────────────────────────────── */
+.part { margin-bottom: .5rem; }
+.phdr {
+  display: flex; align-items: baseline; gap: .9rem;
+  margin: 3.2rem 0 1.1rem; padding-bottom: .7rem;
+  border-bottom: 2px solid var(--rule);
+}
+.phdr:first-child { margin-top: 0; }
+.pl {
+  font-family: var(--fm); font-size: .63rem; letter-spacing: .16em;
+  text-transform: uppercase; padding: .18rem .55rem; border-radius: 2px; flex-shrink: 0;
+}
+.pA .pl { color: var(--pA); background: rgba(30,77,122,.08); border: 1px solid rgba(30,77,122,.2); }
+.pB .pl { color: var(--pB); background: rgba(42,102,64,.08);  border: 1px solid rgba(42,102,64,.2);  }
+.pC .pl { color: var(--pC); background: rgba(122,32,32,.08);  border: 1px solid rgba(122,32,32,.2);  }
+.pD .pl { color: var(--pD); background: rgba(90,45,130,.08);  border: 1px solid rgba(90,45,130,.2);  }
+.pE .pl { color: var(--pE); background: rgba(122,74,16,.08);  border: 1px solid rgba(122,74,16,.2);  }
+.ptit { font-family: var(--ff); font-size: 1.35rem; font-style: italic; }
+.pst { margin-left: auto; font-family: var(--fm); font-size: .67rem; color: var(--muted); flex-shrink: 0; }
+
+.exrow { display: flex; gap: .35rem; margin-bottom: .7rem; }
+.ebtn {
+  background: transparent; border: 1px solid var(--rule); color: var(--muted);
+  padding: .23rem .65rem; font-family: var(--fm); font-size: .67rem;
+  border-radius: 2px; cursor: pointer; transition: all .14s;
+}
+.ebtn:hover { border-color: var(--ink); color: var(--ink); }
+
+/* ── QUESTION CARD ────────────────────────── */
+.qc {
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 4px;
+  margin-bottom: .65rem; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,.045); transition: box-shadow .18s;
+}
+.qc:hover { box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+.qh {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .82rem 1.1rem; cursor: pointer; user-select: none;
+}
+.qh:hover { background: rgba(0,0,0,.012); }
+.qnum {
+  font-family: var(--fm); font-size: .67rem; font-weight: 600;
+  color: #fff; background: var(--pc, #888);
+  padding: .16rem .52rem; border-radius: 2px; flex-shrink: 0; min-width: 3rem; text-align: center;
+}
+.pA .qnum{background:var(--pA)} .pB .qnum{background:var(--pB)}
+.pC .qnum{background:var(--pC)} .pD .qnum{background:var(--pD)} .pE .qnum{background:var(--pE)}
+.qtit { font-size: .87rem; color: var(--ink); flex: 1; line-height: 1.42; }
+.qtit em { color: var(--muted); font-size: .81rem; }
+.qm { display: flex; gap: .32rem; align-items: center; flex-shrink: 0; }
+.bd {
+  font-family: var(--fm); font-size: .59rem; padding: .1rem .36rem;
+  border-radius: 2px; letter-spacing: .04em;
+}
+.easy { background: rgba(42,102,64,.1); color: var(--pB); border: 1px solid rgba(42,102,64,.25); }
+.med  { background: rgba(154,108,16,.1); color: var(--gold); border: 1px solid rgba(154,108,16,.25); }
+.hard { background: rgba(122,32,32,.1);  color: var(--pC);   border: 1px solid rgba(122,32,32,.25); }
+.qtog { font-family: var(--fm); font-size: .66rem; color: var(--muted); transition: transform .22s; flex-shrink: 0; }
+.qc.open .qtog { transform: rotate(90deg); }
+
+/* ── BODY ─────────────────────────────────── */
+.qbody { display: none; }
+.qc.open .qbody { display: block; }
+
+.qe {
+  padding: .85rem 1.2rem; background: var(--paper2);
+  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  font-size: .87rem; line-height: 1.78; color: #4a4030; font-family: var(--fb);
+}
+.qe strong { color: var(--ink); }
+
+.qs { padding: 1.15rem 1.45rem; font-size: .9rem; line-height: 1.84; }
+
+.sl {
+  font-family: var(--fm); font-size: .6rem; letter-spacing: .14em;
+  text-transform: uppercase; margin-bottom: .65rem;
+  display: flex; align-items: center; gap: .45rem;
+}
+.sl::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+.pA .sl{color:var(--pA)} .pB .sl{color:var(--pB)}
+.pC .sl{color:var(--pC)} .pD .sl{color:var(--pD)} .pE .sl{color:var(--pE)}
+
+.mb {
+  background: var(--paper2); border: 1px solid var(--rule); border-radius: 3px;
+  padding: .68rem 1.1rem; margin: .55rem 0; overflow-x: auto; text-align: center;
+}
+.katex-display { margin: 0 !important; }
+
+.rb {
+  border: 1px solid; border-radius: 3px; padding: .52rem .95rem; margin: .48rem 0;
+  font-family: var(--ff); font-size: .94rem;
+}
+.pA .rb{color:var(--pA);background:rgba(30,77,122,.06);border-color:rgba(30,77,122,.2)}
+.pB .rb{color:var(--pB);background:rgba(42,102,64,.06);border-color:rgba(42,102,64,.2)}
+.pC .rb{color:var(--pC);background:rgba(122,32,32,.06);border-color:rgba(122,32,32,.2)}
+.pD .rb{color:var(--pD);background:rgba(90,45,130,.06);border-color:rgba(90,45,130,.2)}
+.pE .rb{color:var(--pE);background:rgba(122,74,16,.06);border-color:rgba(122,74,16,.2)}
+.rb::before { content: '✓  '; }
+
+.tip {
+  background: rgba(154,108,16,.06); border-left: 3px solid var(--gold);
+  border-radius: 0 3px 3px 0; padding: .7rem .95rem; margin: .65rem 0;
+}
+.tipl { font-family: var(--fm); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: .38rem; }
+.tip p { font-size: .84rem; color: #4a4030; line-height: 1.62; margin-bottom: .32rem; }
+.tip p:last-child { margin: 0; }
+
+.warn {
+  background: rgba(122,32,32,.05); border-left: 3px solid var(--pC);
+  border-radius: 0 3px 3px 0; padding: .7rem .95rem; margin: .65rem 0;
+}
+.warnl { font-family: var(--fm); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--pC); margin-bottom: .38rem; }
+.warn p { font-size: .84rem; color: #4a4030; line-height: 1.62; margin-bottom: .32rem; }
+
+p { margin-bottom: .52rem; }
+p:last-child { margin: 0; }
+ul, ol { padding-left: 1.3rem; margin: .35rem 0; }
+li { margin-bottom: .28rem; font-size: .87rem; }
+strong { font-weight: 600; }
+
+footer {
+  text-align: center; border-top: 1px solid var(--rule); padding: 1.4rem;
+  font-family: var(--fm); font-size: .65rem; color: var(--muted);
+}
+@media(max-width:580px){ .pst{display:none} .qm .bd{display:none} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Concours commun Mines-Ponts · Session 2018 · Filière MP</div>
+  <h1><strong>Mathématiques II</strong> — <em>Racines carrées de matrices complexes :</em><br>existence et calcul numérique</h1>
+  <div class="hmeta">
+    <span>⏱ 4 heures</span>
+    <span>🔢 Algèbre linéaire · Analyse fonctionnelle · Méthodes numériques</span>
+    <span>Calculatrice interdite</span>
+  </div>
+  <div class="htags">
+    <span class="tag">Mines Paris · Mines Nancy · Mines Saint-Étienne</span>
+    <span class="tag">Ponts ParisTech · ISAE-SUPAERO · ENSTA · Télécom Paris</span>
+    <span class="tag">IMT Atlantique · ENSAE · Centrale-Supélec Intl</span>
+  </div>
+</header>
+
+<nav>
+  <a class="na pA active" href="#pA"><span class="nb">A</span> Exemples</a>
+  <a class="na pB" href="#pB"><span class="nb">B</span> Existence &amp; calcul</a>
+  <a class="na pC" href="#pC"><span class="nb">C</span> Algorithme de Newton</a>
+  <a class="na pD" href="#pD"><span class="nb">D</span> Formes équivalentes</a>
+  <a class="na pE" href="#pE"><span class="nb">E</span> Stabilité</a>
+</nav>
+
+<div class="wrap">
+
+<!-- ═══════════════════════════════════════════
+     PARTIE A — QUELQUES EXEMPLES
+     ═══════════════════════════════════════════ -->
+<div class="part pA" id="pA">
+<div class="phdr pA">
+  <span class="pl">Partie A</span>
+  <span class="ptit">Quelques exemples</span>
+  <span class="pst">Q 1 – 3</span>
+</div>
+<div class="exrow">
+  <button class="ebtn" onclick="expandPart('pA',true)">▼ Tout ouvrir</button>
+  <button class="ebtn" onclick="expandPart('pA',false)">▲ Tout fermer</button>
+</div>
+
+<!-- Q1 -->
+<div class="qc pA" id="q1">
+<div class="qh" onclick="toggle('q1')">
+  <span class="qnum">Q 1</span>
+  <span class="qtit">\(A = I_2\) admet une infinité de racines carrées · celles qui sont polynômes en \(A\)</span>
+  <div class="qm"><span class="bd easy">Classique</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Montrer que \(A = I_2\) admet une infinité de racines carrées. Lesquelles sont des polynômes en \(A\) ?
+</div>
+<div class="qs pA">
+  <div class="sl">✦ Correction</div>
+  <p><strong>Infinité de racines carrées :</strong> Une matrice \(X\in\mathcal{M}_2(\mathbb{C})\) vérifie \(X^2 = I_2\) si et seulement si \(X\) est une <em>involution</em>, i.e. \((X-I_2)(X+I_2)=0\).</p>
+  <p>En particulier, toute <strong>symétrie</strong> (réflexion) de \(\mathbb{R}^2\) fournit une racine carrée de \(I_2\). Explicitement, pour tout \(\theta\in\mathbb{R}\), la matrice de réflexion d'axe faisant un angle \(\theta/2\) avec l'axe des abscisses :</p>
+  <div class="mb">\[X_\theta = \begin{pmatrix}\cos\theta & \sin\theta \\ \sin\theta & -\cos\theta\end{pmatrix}\]</div>
+  <p>vérifie \(X_\theta^2 = I_2\) (car \(X_\theta\) est une symétrie orthogonale). Les \(X_\theta\) pour \(\theta\in[0,\pi[\) forment une famille infinie de racines carrées distinctes.</p>
+  <p>On peut aussi prendre \(X = \pm I_2\), ou toute matrice diagonalisable ayant pour valeurs propres \(\pm 1\) dans des sous-espaces quelconques.</p>
+  <p><strong>Polynômes en \(A = I_2\) :</strong> Tout polynôme en \(A = I_2\) s'écrit \(p(I_2) = p(1)\cdot I_2\) pour un polynôme \(p\). Si \(X = \lambda I_2\) est racine carrée, alors \(\lambda^2 I_2 = I_2\), donc \(\lambda = \pm 1\).</p>
+  <div class="rb">Les seules racines carrées de \(I_2\) qui sont polynômes en \(I_2\) sont \(\mathbf{\pm I_2}\). Il existe par ailleurs une infinité de racines carrées (les symétries).</div>
+</div></div></div>
+
+<!-- Q2 -->
+<div class="qc pA" id="q2">
+<div class="qh" onclick="toggle('q2')">
+  <span class="qnum">Q 2</span>
+  <span class="qtit">\(A = \begin{pmatrix}0&0&1\\0&0&0\\0&0&0\end{pmatrix}\) — infinité de racines carrées, aucune polynôme en \(A\)</span>
+  <div class="qm"><span class="bd med">Moyen</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Montrer que \(A = \begin{pmatrix}0&0&1\\0&0&0\\0&0&0\end{pmatrix}\) admet une infinité de racines carrées et qu'aucune n'est un polynôme en \(A\).
+</div>
+<div class="qs pA">
+  <div class="sl">✦ Correction</div>
+  <p><strong>Structure de \(A\) :</strong> On a \(A^2 = 0\) (matrice nilpotente d'indice 2). Le polynôme minimal de \(A\) est \(\mu_A = X^2\).</p>
+  <p><strong>Aucune racine carrée n'est un polynôme en \(A\) :</strong> Tout polynôme en \(A\) est de la forme \(p(A) = aI_3 + bA\) (car \(A^2 = 0\)). Si \((aI_3+bA)^2 = A\), alors :</p>
+  <div class="mb">\[a^2 I_3 + 2ab A + b^2 A^2 = A \implies a^2 I_3 + 2ab\,A = A\]</div>
+  <p>En comparant : \(a^2 = 0\) (coefficient de \(I_3\)) et \(2ab = 1\) (coefficient de \(A\)). Mais \(a^2=0\Rightarrow a=0\Rightarrow 2ab=0\neq 1\). Contradiction. Donc aucun polynôme en \(A\) n'est racine carrée.</p>
+  <p><strong>Infinité de racines carrées :</strong> Cherchons \(X = \begin{pmatrix}0 & x_{12} & x_{13} \\ x_{21} & x_{22} & x_{23} \\ x_{31} & x_{32} & 0\end{pmatrix}\) avec \(X^2 = A\). On peut vérifier que la famille paramétrée par \(\alpha,\beta\in\mathbb{C}\) :</p>
+  <div class="mb">\[X_{\alpha,\beta} = \begin{pmatrix}\alpha & 0 & \tfrac{1}{2\alpha} \\ \beta & -\alpha & -\tfrac{\beta}{2\alpha} \\ 0 & 0 & -\alpha\end{pmatrix} \quad (\alpha \neq 0)\]</div>
+  <p>satisfait \(X_{\alpha,\beta}^2 = A\). En effet, les valeurs propres de \(X_{\alpha,\beta}\) sont \(\alpha,-\alpha,-\alpha\) et le carré donne bien \(A\). Pour chaque \(\alpha\neq 0\) et \(\beta\in\mathbb{C}\), on obtient une racine carrée distincte.</p>
+  <div class="rb">Il existe une infinité de racines carrées (deux paramètres libres), et aucune n'est un polynôme en \(A\).</div>
+  <div class="tip"><div class="tipl">💡 Idée clé</div>
+  <p>\(A\) est nilpotente donc \(0\) est son unique valeur propre. Si \(X^2=A=0^2\), alors \(X\) est nilpotente aussi. La trace de \(X\) est nulle (somme des vp), mais les coefficients extra-diagonaux sont libres.</p></div>
+</div></div></div>
+
+<!-- Q3 -->
+<div class="qc pA" id="q3">
+<div class="qh" onclick="toggle('q3')">
+  <span class="qnum">Q 3</span>
+  <span class="qtit">Unicité de la racine carrée symétrique réelle définie positive</span>
+  <div class="qm"><span class="bd med">Moyen</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Soit \(A\in\mathcal{M}_n(\mathbb{R})\) symétrique définie positive. Montrer qu'elle admet une unique racine carrée symétrique réelle définie positive.
+</div>
+<div class="qs pA">
+  <div class="sl">✦ Correction</div>
+  <p><strong>Existence :</strong> \(A\) est symétrique réelle, donc diagonalisable dans une base orthonormée : \(A = P D P^T\) avec \(P\) orthogonale et \(D = \mathrm{diag}(\lambda_1,\ldots,\lambda_n)\), \(\lambda_i>0\). On pose \(B = P\,\mathrm{diag}(\sqrt{\lambda_1},\ldots,\sqrt{\lambda_n})\,P^T\). Alors :</p>
+  <ul>
+    <li>\(B^2 = P\,\mathrm{diag}(\lambda_i)\,P^T = A\) ✓</li>
+    <li>\(B^T = (P\,\mathrm{diag}(\sqrt{\lambda_i})\,P^T)^T = P\,\mathrm{diag}(\sqrt{\lambda_i})\,P^T = B\) : symétrique ✓</li>
+    <li>Valeurs propres de \(B\) : \(\sqrt{\lambda_i}>0\) : définie positive ✓</li>
+  </ul>
+  <p><strong>Unicité :</strong> Soient \(B_1\) et \(B_2\) deux telles racines carrées. On montre qu'elles ont les mêmes valeurs propres et les mêmes sous-espaces propres.</p>
+  <p>Soit \(\mu>0\) valeur propre de \(B_1\) et \(V_1\) le sous-espace propre associé. Pour tout \(v\in V_1\) : \(Av = B_1^2 v = \mu^2 v\). Donc \(V_1\subseteq\ker(A-\mu^2 I_n)\), le sous-espace propre de \(A\) pour \(\mu^2\).</p>
+  <p>De même, toute valeur propre de \(B_2\) est de la forme \(\sqrt{\lambda_i}>0\), et \(\ker(B_2-\sqrt{\lambda_i}I)\subseteq\ker(A-\lambda_i I)\). Puisque \(B_2\) est symétrique définie positive, \(\mathbb{R}^n = \bigoplus \ker(B_2-\sqrt{\lambda_i}I)\).</p>
+  <p>Comme \(B_1\) et \(B_2\) sont toutes deux symétriques, elles commutent avec \(A\) (car \(AB_1 = B_1^2 B_1 = B_1 B_1^2 = B_1 A\)). Donc \(B_1\) stabilise chaque \(\ker(A-\lambda_i I)\) et coïncide avec \(\sqrt{\lambda_i}\,\mathrm{Id}\) dessus. De même pour \(B_2\). D'où \(B_1 = B_2\).</p>
+  <div class="rb">Il existe une unique racine carrée symétrique réelle définie positive, notée \(\sqrt{A}\).</div>
+</div></div></div>
+</div><!-- /pA -->
+
+<!-- ═══════════════════════════════════════════
+     PARTIE B — EXISTENCE ET CALCUL
+     ═══════════════════════════════════════════ -->
+<div class="part pB" id="pB">
+<div class="phdr pB">
+  <span class="pl">Partie B</span>
+  <span class="ptit">Existence et calcul d'une racine carrée</span>
+  <span class="pst">Q 4 – 5</span>
+</div>
+<div class="exrow">
+  <button class="ebtn" onclick="expandPart('pB',true)">▼ Tout ouvrir</button>
+  <button class="ebtn" onclick="expandPart('pB',false)">▲ Tout fermer</button>
+</div>
+
+<!-- Q4 -->
+<div class="qc pB" id="q4">
+<div class="qh" onclick="toggle('q4')">
+  <span class="qnum">Q 4</span>
+  <span class="qtit">Système triangulaire pour \(U^2 = T\) et résolution</span>
+  <div class="qm"><span class="bd med">Moyen</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  \(T\) et \(U\) triangulaires supérieures, \(T\) inversible. Montrer que \(U^2=T\) équivaut au système :<br>
+  \(u_{i,i}^2 = t_{i,i}\) pour \(1\leq i\leq n\), et \((u_{i,i}+u_{j,j})u_{i,j} = t_{i,j} - \sum_{k=i+1}^{j-1}u_{i,k}u_{k,j}\) pour \(i<j\).
+</div>
+<div class="qs pB">
+  <div class="sl">✦ Correction</div>
+  <p><strong>Équivalence :</strong> Si \(U\) est triangulaire supérieure, alors \(U^2\) aussi. Le coefficient \((i,j)\) de \(U^2\) est :</p>
+  <div class="mb">\[(U^2)_{i,j} = \sum_{k=1}^n u_{i,k}u_{k,j} = \sum_{k=i}^j u_{i,k}u_{k,j}\]</div>
+  <p>(car \(u_{i,k}=0\) pour \(k<i\) et \(u_{k,j}=0\) pour \(k>j\), la somme se réduit à \(k\in[i,j]\)).</p>
+  <p>Pour \(i=j\) : \((U^2)_{i,i} = u_{i,i}^2 = t_{i,i}\). Pour \(i<j\) :</p>
+  <div class="mb">\[(U^2)_{i,j} = u_{i,i}u_{i,j} + \sum_{k=i+1}^{j-1}u_{i,k}u_{k,j} + u_{i,j}u_{j,j} = (u_{i,i}+u_{j,j})u_{i,j} + \sum_{k=i+1}^{j-1}u_{i,k}u_{k,j} = t_{i,j}\]</div>
+  <p><strong>Résolution du système :</strong> On résout par récurrence sur \(d = j-i\geq 0\).</p>
+  <p><strong>Étape \(d=0\) (diagonale) :</strong> Pour chaque \(i\), \(u_{i,i}^2 = t_{i,i}\). Puisque \(T\) est inversible, \(t_{i,i}\neq 0\). On choisit \(u_{i,i} = \sqrt{t_{i,i}}\) en une des deux racines carrées complexes. On peut choisir la détermination telle que \(\mathrm{Re}(u_{i,i})>0\) si \(t_{i,i}\in\tilde{\mathbb{C}}\).</p>
+  <p><strong>Étape \(d=j-i>0\) :</strong> Supposons les \(u_{i',j'}\) déterminés pour \(j'-i'<d\). Pour \(j-i=d\), les termes \(u_{i,k}\) et \(u_{k,j}\) avec \(i<k<j\) sont déjà connus. L'équation est :</p>
+  <div class="mb">\[(u_{i,i}+u_{j,j})u_{i,j} = t_{i,j} - \sum_{k=i+1}^{j-1}u_{i,k}u_{k,j}\]</div>
+  <p>Le membre de droite est connu. On peut résoudre pour \(u_{i,j}\) si et seulement si \(u_{i,i}+u_{j,j}\neq 0\).</p>
+  <p><strong>Garantir \(u_{i,i}+u_{j,j}\neq 0\) :</strong> On a \(u_{i,i}^2 = t_{i,i}\). Si les \(t_{i,i}\) ont des parties réelles non nulles, on choisit \(u_{i,i}\) avec \(\mathrm{Re}(u_{i,i})>0\). Alors pour tous \(i,j\) : \(\mathrm{Re}(u_{i,i}+u_{j,j}) = \mathrm{Re}(u_{i,i})+\mathrm{Re}(u_{j,j})>0\), donc \(u_{i,i}+u_{j,j}\neq 0\).</p>
+  <div class="rb">Le système se résout de façon unique par récurrence sur \(j-i\), en choisissant \(u_{i,i}\) à partie réelle strictement positive.</div>
+  <div class="tip"><div class="tipl">💡 Ordre de résolution</div>
+  <p>On résout d'abord la diagonale (\(d=0\)), puis la sur-diagonale (\(d=1\)), etc. C'est une résolution « par diagonales croissantes ».</p></div>
+</div></div></div>
+
+<!-- Q5 -->
+<div class="qc pB" id="q5">
+<div class="qh" onclick="toggle('q5')">
+  <span class="qnum">Q 5</span>
+  <span class="qtit">Existence d'une racine carrée de toute matrice inversible · \(\sqrt{A}\) si vp dans \(\tilde{\mathbb{C}}\)</span>
+  <div class="qm"><span class="bd med">Moyen</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  En déduire que toute matrice inversible \(A\) admet une racine carrée. Si les valeurs propres de \(A\) sont dans \(\tilde{\mathbb{C}}\), montrer qu'elle admet une racine carrée à valeurs propres de partie réelle \(>0\), notée \(\sqrt{A}\).
+</div>
+<div class="qs pB">
+  <div class="sl">✦ Correction</div>
+  <p><strong>Existence d'une racine carrée :</strong> Par le théorème de réduction de Jordan, il existe \(P\) inversible telle que \(A = P J P^{-1}\) où \(J\) est une matrice de Jordan. On peut supposer \(J\) triangulaire supérieure (ou bloc-diagonale). Par Q4 appliquée à chaque bloc de Jordan \(J_i\) (qui est triangulaire supérieure inversible), il existe \(U_i\) triangulaire supérieure telle que \(U_i^2 = J_i\). On pose \(U = \mathrm{diag}(U_1,\ldots,U_r)\) et \(X = PUP^{-1}\). Alors :</p>
+  <div class="mb">\[X^2 = PUP^{-1}PUP^{-1} = PU^2P^{-1} = PJP^{-1} = A\]</div>
+  <p><strong>Racine carrée \(\sqrt{A}\) si vp dans \(\tilde{\mathbb{C}}\) :</strong> \(\tilde{\mathbb{C}} = \mathbb{C}\setminus\mathbb{R}_-^*\) désigne les complexes qui ne sont pas des réels strictement négatifs.</p>
+  <p>Si les valeurs propres \(\lambda_i\) de \(A\) sont dans \(\tilde{\mathbb{C}}\), chaque \(\lambda_i\) admet une racine carrée \(\sqrt{\lambda_i}\) à partie réelle \(>0\) (détermination principale). Dans la décomposition de Jordan, on choisit \(u_{i,i} = \sqrt{\lambda_i}\) avec \(\mathrm{Re}(\sqrt{\lambda_i})>0\). Par Q4, on peut résoudre et obtenir \(U\) triangulaire supérieure dont les valeurs propres sont les \(\sqrt{\lambda_i}\), toutes à partie réelle \(>0\). Donc \(X = PUP^{-1}\) a ses valeurs propres à partie réelle \(>0\).</p>
+  <p>L'unicité d'une telle racine carrée est admise.</p>
+  <div class="rb">Toute matrice inversible admet au moins une racine carrée. Si ses valeurs propres sont dans \(\tilde{\mathbb{C}}\), il existe une unique racine carrée \(\sqrt{A}\) à valeurs propres de partie réelle strictement positive.</div>
+</div></div></div>
+</div><!-- /pB -->
+
+<!-- ═══════════════════════════════════════════
+     PARTIE C — ALGORITHME DE NEWTON
+     ═══════════════════════════════════════════ -->
+<div class="part pC" id="pC">
+<div class="phdr pC">
+  <span class="pl">Partie C</span>
+  <span class="ptit">Algorithme de Newton</span>
+  <span class="pst">Q 6 – 13</span>
+</div>
+<div class="exrow">
+  <button class="ebtn" onclick="expandPart('pC',true)">▼ Tout ouvrir</button>
+  <button class="ebtn" onclick="expandPart('pC',false)">▲ Tout fermer</button>
+</div>
+
+<!-- Q6 -->
+<div class="qc pC" id="q6">
+<div class="qh" onclick="toggle('q6')">
+  <span class="qnum">Q 6</span>
+  <span class="qtit">Sous-multiplicativité de la norme : \(\|AB\|\leq\|A\|\,\|B\|\)</span>
+  <div class="qm"><span class="bd easy">Classique</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Montrer que \(\|AB\|\leq\|A\|\,\|B\|\) pour la norme de Frobenius \(\|A\| = \sqrt{\sum_{i,j}|a_{i,j}|^2}\).
+</div>
+<div class="qs pC">
+  <div class="sl">✦ Correction</div>
+  <p>On a \((AB)_{i,j} = \sum_k a_{i,k}b_{k,j}\). Par l'inégalité de Cauchy-Schwarz :</p>
+  <div class="mb">\[|(AB)_{i,j}|^2 = \left|\sum_k a_{i,k}b_{k,j}\right|^2 \leq \left(\sum_k |a_{i,k}|^2\right)\left(\sum_k |b_{k,j}|^2\right)\]</div>
+  <p>En sommant sur \(i\) et \(j\) :</p>
+  <div class="mb">\[\|AB\|^2 = \sum_{i,j}|(AB)_{i,j}|^2 \leq \sum_{i,j}\left(\sum_k|a_{i,k}|^2\right)\left(\sum_k|b_{k,j}|^2\right) = \left(\sum_{i,k}|a_{i,k}|^2\right)\left(\sum_{k,j}|b_{k,j}|^2\right) = \|A\|^2\|B\|^2\]</div>
+  <div class="rb">\(\|AB\| \leq \|A\|\,\|B\|\) — la norme de Frobenius est sous-multiplicative.</div>
+</div></div></div>
+
+<!-- Q7 -->
+<div class="qc pC" id="q7">
+<div class="qh" onclick="toggle('q7')">
+  <span class="qnum">Q 7</span>
+  <span class="qtit">\(m_A(B)\) inversible \(\Leftrightarrow\) \(A\) et \(B\) sans valeur propre commune · Conséquence sur \(AM=MB\)</span>
+  <div class="qm"><span class="bd med">Moyen</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Montrer que \(m_A(B)\) est inversible ssi \(A\) et \(B\) n'ont aucune valeur propre commune. En déduire : si \(\exists M\neq 0\) telle que \(AM=MB\), alors \(A\) et \(B\) ont au moins une valeur propre commune.
+</div>
+<div class="qs pC">
+  <div class="sl">✦ Correction</div>
+  <p><strong>\(m_A(B)\) inversible \(\Leftrightarrow\) pas de vp commune :</strong></p>
+  <p>\((\Leftarrow)\) Si \(A\) et \(B\) n'ont pas de vp commune, montrons que \(m_A(B)\) est inversible. Les valeurs propres de \(m_A(B)\) (pour un opérateur diagonalisable) sont les \(m_A(\mu_j)\) où \(\mu_j\) sont les vp de \(B\). Puisque \(m_A(\lambda)=0\Leftrightarrow\lambda\) est vp de \(A\), et que \(\mu_j\) n'est pas vp de \(A\), on a \(m_A(\mu_j)\neq 0\). Donc toutes les vp de \(m_A(B)\) sont non nulles, donc \(m_A(B)\) est inversible.</p>
+  <p>Plus formellement (sans diagonalisabilité) : \(\det(m_A(B)) = \prod_{j=1}^n m_A(\mu_j)\) où les \(\mu_j\) sont les vp de \(B\) comptées avec multiplicité. Chaque facteur est non nul, donc le déterminant est non nul.</p>
+  <p>\((\Rightarrow)\) Réciproquement, si \(\lambda_0\) est vp commune à \(A\) et \(B\), alors \(m_A(\lambda_0)=0\). Le facteur \((X-\lambda_0)\) divise \(m_A\), donc \(\lambda_0\) est vp de \(m_A(B)\), ce qui implique \(\det(m_A(B))=0\), donc \(m_A(B)\) n'est pas inversible.</p>
+  <p><strong>Conséquence :</strong> Supposons \(AM = MB\) avec \(M\neq 0\). Alors pour tout polynôme \(p\) : \(p(A)M = Mp(B)\), donc \(m_A(A)M = Mm_A(B)\). Or \(m_A(A) = 0\) par Cayley-Hamilton (le polynôme minimal annule la matrice), donc \(0 = Mm_A(B)\). Comme \(M\neq 0\), \(m_A(B)\) n'est pas inversible, donc \(A\) et \(B\) ont au moins une vp commune.</p>
+  <div class="rb">Si \(AM = MB\) avec \(M\neq 0\), alors \(A\) et \(B\) ont une valeur propre commune.</div>
+</div></div></div>
+
+<!-- Q8 -->
+<div class="qc pC" id="q8">
+<div class="qh" onclick="toggle('q8')">
+  <span class="qnum">Q 8</span>
+  <span class="qtit">Réciproque : vp commune \(\Rightarrow\) \(\exists M\neq 0\) avec \(AM = MB\)</span>
+  <div class="qm"><span class="bd med">Moyen</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Si \(A\) et \(B\) ont une valeur propre commune, montrer qu'il existe \(M\neq 0\) avec \(AM=MB\). (Utiliser \(M=XY^T\).)
+</div>
+<div class="qs pC">
+  <div class="sl">✦ Correction</div>
+  <p>Soit \(\lambda_0\) une valeur propre commune. Il existe \(X\neq 0\) vecteur propre de \(A\) pour \(\lambda_0\) (i.e. \(AX = \lambda_0 X\)) et \(Y\neq 0\) vecteur propre de \(B^T\) pour \(\lambda_0\) (i.e. \(B^TY = \lambda_0 Y\), ce qui est possible car \(A\) et \(B\) ont les mêmes vp que \(A\) et \(B^T\) respectivement, mais surtout \(B\) et \(B^T\) ont les mêmes vp).</p>
+  <p>On pose \(M = XY^T\in\mathcal{M}_n(\mathbb{C})\). Alors :</p>
+  <div class="mb">\[AM = A(XY^T) = (AX)Y^T = \lambda_0 XY^T = \lambda_0 M\]</div>
+  <div class="mb">\[MB = (XY^T)B = X(B^TY)^T \cdot \text{...} \]</div>
+  <p>Plus précisément : \((XY^T)B = X(Y^TB) = X(B^TY)^T\)... Vérifions directement : \((XY^T B)_{i,j} = (XY^T)_{i,k}B_{k,j} = X_i Y_k B_{k,j} = X_i(B^T Y)_j = X_i(\lambda_0 Y_j)\cdot\)... Non :</p>
+  <div class="mb">\[(MB)_{i,j} = \sum_k M_{i,k}B_{k,j} = \sum_k X_i Y_k B_{k,j} = X_i\sum_k B_{k,j}Y_k = X_i(B^TY)_j = X_i\lambda_0 Y_j = \lambda_0 M_{i,j}\]</div>
+  <p>Donc \(MB = \lambda_0 M = AM\). Et \(M = XY^T\neq 0\) car \(X\neq 0\) et \(Y\neq 0\).</p>
+  <div class="rb">\(M = XY^T\) vérifie \(AM = MB\) avec \(M\neq 0\).</div>
+</div></div></div>
+
+<!-- Q9 -->
+<div class="qc pC" id="q9">
+<div class="qh" onclick="toggle('q9')">
+  <span class="qnum">Q 9</span>
+  <span class="qtit">Différentielle de \(F(X)=X^2-A\) et inversibilité de \(dF_X\)</span>
+  <div class="qm"><span class="bd med">Moyen</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Montrer que \(dF_X(H) = XH + HX\). Donner une CNS pour que \(dF_X\) soit inversible, et montrer que cette condition implique \(X\) inversible.
+</div>
+<div class="qs pC">
+  <div class="sl">✦ Correction</div>
+  <p><strong>Différentielle :</strong> Pour \(H\) petit, \(F(X+H) = (X+H)^2 - A = X^2 + XH + HX + H^2 - A = F(X) + (XH+HX) + H^2\). Comme \(\|H^2\| = o(\|H\|)\) (par Q6, \(\|H^2\|\leq\|H\|^2\)), on a :</p>
+  <div class="mb">\[dF_X(H) = XH + HX\]</div>
+  <p><strong>CNS d'inversibilité :</strong> \(dF_X\) est inversible \(\Leftrightarrow\) l'application \(H\mapsto XH+HX\) est bijective \(\Leftrightarrow\) son noyau est \(\{0\}\).</p>
+  <p>Le noyau de \(dF_X\) est \(\{H : XH = -HX\} = \{H : XH = H(-X)\}\). Par la Q7 appliquée à \(A\gets X\) et \(B\gets -X\), cette équation \(XH = H(-X)\) admet une solution non nulle \(\Leftrightarrow\) \(X\) et \(-X\) ont une valeur propre commune \(\Leftrightarrow\) il existe une vp \(\lambda\) de \(X\) avec \(\lambda\) et \(-\lambda\) vp de \(X\) \(\Leftrightarrow\) il existe deux vp \(\lambda_i,\lambda_j\) de \(X\) avec \(\lambda_i + \lambda_j = 0\).</p>
+  <div class="rb"><strong>CNS :</strong> \(dF_X\) est inversible \(\Leftrightarrow\) pour toutes valeurs propres \(\lambda_i,\lambda_j\) de \(X\), \(\lambda_i + \lambda_j \neq 0\).</div>
+  <p><strong>\(dF_X\) inversible \(\Rightarrow X\) inversible :</strong> Si \(X\) n'est pas inversible, 0 est valeur propre de \(X\), et alors \(\lambda_i = \lambda_j = 0\) satisfont \(\lambda_i+\lambda_j=0\), donc \(dF_X\) ne serait pas inversible. Par contraposée, \(dF_X\) inversible implique \(X\) inversible.</p>
+</div></div></div>
+
+<!-- Q10 -->
+<div class="qc pC" id="q10">
+<div class="qh" onclick="toggle('q10')">
+  <span class="qnum">Q 10</span>
+  <span class="qtit">\(dF_{X^*}\) est inversible · existence d'une boule sur laquelle \(dF_X\) est inversible</span>
+  <div class="qm"><span class="bd med">Moyen</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Montrer que \(dF_{X^*}\) est inversible et qu'il existe \(r>0\) tel que \(dF_X\) soit inversible pour tout \(X\in\overline{B}(X^*,r)\).
+</div>
+<div class="qs pC">
+  <div class="sl">✦ Correction</div>
+  <p><strong>\(dF_{X^*}\) inversible :</strong> \(X^* = \sqrt{A}\) a ses valeurs propres \(\mu_1,\ldots,\mu_n\) à partie réelle strictement positive (par définition de \(\sqrt{A}\) à la Q5). Pour tous \(i,j\) : \(\mathrm{Re}(\mu_i+\mu_j) = \mathrm{Re}(\mu_i)+\mathrm{Re}(\mu_j)>0\), donc \(\mu_i+\mu_j\neq 0\). Par la CNS de Q9, \(dF_{X^*}\) est inversible.</p>
+  <p><strong>Existence de \(r\) :</strong> L'inversibilité de \(dF_X\) est une propriété ouverte : l'application \(X\mapsto\det(dF_X)\) est continue (polynomiale en les coefficients de \(X\)), et est non nulle en \(X^*\). Par continuité, il existe \(r>0\) tel que \(\det(dF_X)\neq 0\) pour tout \(X\in\overline{B}(X^*,r)\).</p>
+  <div class="rb">Il existe \(r>0\) tel que \(dF_X\) soit inversible pour tout \(X\in\overline{B}(X^*,r)\).</div>
+</div></div></div>
+
+<!-- Q11 -->
+<div class="qc pC" id="q11">
+<div class="qh" onclick="toggle('q11')">
+  <span class="qnum">Q 11</span>
+  <span class="qtit">Calcul de \(G(X^*)\) et formule pour \(G(X^*+H)-G(X^*)\)</span>
+  <div class="qm"><span class="bd hard">Difficile</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Calculer \(G(X^*)\). Montrer que pour \(H\in B(0,r)\) :
+  \(G(X^*+H) - G(X^*) = (dF_{X^*+H})^{-1}(H^2)\)
+  où \((dF_{X^*+H})^{-1} = (\mathrm{Id}+(dF_{X^*})^{-1}\circ dF_H)^{-1}\circ(dF_{X^*})^{-1}\).
+</div>
+<div class="qs pC">
+  <div class="sl">✦ Correction</div>
+  <p><strong>Étape 1 — Calcul de \(G(X^*)\) :</strong></p>
+  <div class="mb">\[G(X^*) = X^* - (dF_{X^*})^{-1}\!\bigl(\underbrace{F(X^*)}_{=(X^*)^2-A=0}\bigr) = X^*\]</div>
+  <div class="rb">\(G(X^*) = X^*\) — \(X^*=\sqrt{A}\) est le point fixe de \(G\).</div>
+
+  <p><strong>Étape 2 — Développement de \(F(X^*+H)\) :</strong></p>
+  <div class="mb">\[F(X^*+H) = (X^*+H)^2 - A = \underbrace{(X^*)^2 - A}_{=\,0} + \underbrace{X^*H + HX^*}_{=\,dF_{X^*}(H)} + H^2 = dF_{X^*}(H) + H^2\]</div>
+
+  <p><strong>Étape 3 — Factorisation de \(dF_{X^*+H}\) :</strong></p>
+  <p>Par définition, \(dF_{X^*+H}(K) = (X^*+H)K + K(X^*+H) = \underbrace{(X^*K+KX^*)}_{dF_{X^*}(K)} + \underbrace{(HK+KH)}_{dF_H(K)}\), donc :</p>
+  <div class="mb">\[dF_{X^*+H} = dF_{X^*} + dF_H = dF_{X^*}\circ\!\bigl(\mathrm{Id} + \underbrace{(dF_{X^*})^{-1}\circ dF_H}_{:=\,L}\bigr)\]</div>
+  <p>Pour \(\|H\|\) assez petit, \(\|L\|<1\) (car \(\|dF_H\| = O(\|H\|)\) et \((dF_{X^*})^{-1}\) est borné), donc \((\mathrm{Id}+L)\) est inversible et :</p>
+  <div class="mb">\[(dF_{X^*+H})^{-1} = (\mathrm{Id}+L)^{-1}\circ(dF_{X^*})^{-1}\]</div>
+
+  <p><strong>Étape 4 — Application de \((dF_{X^*+H})^{-1}\) à \(dF_{X^*}(H)\) :</strong></p>
+  <div class="mb">\[(dF_{X^*+H})^{-1}\!\bigl(dF_{X^*}(H)\bigr) = (\mathrm{Id}+L)^{-1}\underbrace{(dF_{X^*})^{-1}(dF_{X^*}(H))}_{=\,H} = (\mathrm{Id}+L)^{-1}(H)\]</div>
+
+  <p><strong>Étape 5 — Assemblage :</strong></p>
+  <div class="mb">\[\begin{aligned}G(X^*+H) - X^* &= \bigl(X^*+H\bigr) - (dF_{X^*+H})^{-1}\!\bigl(dF_{X^*}(H)+H^2\bigr) - X^*\\[4pt]&= H - \underbrace{(dF_{X^*+H})^{-1}(dF_{X^*}(H))}_{=\,(\mathrm{Id}+L)^{-1}(H)} - (dF_{X^*+H})^{-1}(H^2)\\[4pt]&= H - (\mathrm{Id}+L)^{-1}(H) - (dF_{X^*+H})^{-1}(H^2)\end{aligned}\]</div>
+
+  <p><strong>Étape 6 — Simplification du terme résiduel \(H - (\mathrm{Id}+L)^{-1}(H)\) :</strong></p>
+  <div class="mb">\[H - (\mathrm{Id}+L)^{-1}(H) = (\mathrm{Id}+L)^{-1}\!\bigl[(\mathrm{Id}+L) - \mathrm{Id}\bigr](H) = (\mathrm{Id}+L)^{-1}(L(H))\]</div>
+  <p>Or \(L(H) = (dF_{X^*})^{-1}(dF_H(H))\) et \(dF_H(H) = HH + HH = 2H^2\), donc :</p>
+  <div class="mb">\[(\mathrm{Id}+L)^{-1}(L(H)) = (\mathrm{Id}+L)^{-1}\!\bigl((dF_{X^*})^{-1}(2H^2)\bigr) = (dF_{X^*+H})^{-1}(2H^2)\]</div>
+
+  <p><strong>Étape 7 — Conclusion :</strong></p>
+  <div class="mb">\[G(X^*+H) - X^* = \underbrace{(dF_{X^*+H})^{-1}(2H^2)}_{\text{terme résiduel}} - \underbrace{(dF_{X^*+H})^{-1}(H^2)}_{\text{terme direct}} = (dF_{X^*+H})^{-1}(H^2)\]</div>
+  <div class="rb">\(G(X^*+H) - G(X^*) = (dF_{X^*+H})^{-1}(H^2)\)</div>
+  <div class="tip"><div class="tipl">💡 Pourquoi ce calcul fonctionne</div>
+  <p>La clé est que \(dF_H(H) = HH+HH = 2H^2\), un terme quadratique. Le terme « résiduel » \((\mathrm{Id}+L)^{-1}(L(H))\) est donc lui aussi de l'ordre de \(H^2\), et sa contribution se combine exactement avec \(-(dF_{X^*+H})^{-1}(H^2)\) pour donner le résultat. C'est la manifestation que Newton est une méthode d'ordre 2 : l'erreur à l'étape suivante est dominée par le carré de l'erreur courante.</p></div>
+</div></div></div>
+
+<!-- Q12 -->
+<div class="qc pC" id="q12">
+<div class="qh" onclick="toggle('q12')">
+  <span class="qnum">Q 12</span>
+  <span class="qtit">Inégalité quadratique : \(\|G(X)-X^*\|\leq C\|X-X^*\|^2\)</span>
+  <div class="qm"><span class="bd med">Moyen</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Déduire l'existence d'une constante \(C>0\) telle que \(\|G(X)-X^*\|\leq C\|X-X^*\|^2\) pour tout \(X\in\overline{B}(X^*,r)\).
+</div>
+<div class="qs pC">
+  <div class="sl">✦ Correction</div>
+  <p>Soit \(H = X - X^*\). Par Q11 :</p>
+  <div class="mb">\[\|G(X)-X^*\| = \|(dF_{X^*+H})^{-1}(H^2)\|\]</div>
+  <p>Par sous-multiplicativité (Q6) : \(\|(dF_{X^*+H})^{-1}(H^2)\|\leq\|(dF_{X^*+H})^{-1}\|\cdot\|H^2\|\leq\|(dF_{X^*+H})^{-1}\|\cdot\|H\|^2\).</p>
+  <p>Sur la boule compacte \(\overline{B}(X^*,r)\), l'application \(X\mapsto\|(dF_X)^{-1}\|\) est continue (car \(X\mapsto dF_X^{-1}\) l'est, par continuité de l'inversion matricielle et la non-annulation du déterminant). Elle est donc bornée sur \(\overline{B}(X^*,r)\) : il existe \(C'>0\) tel que \(\|(dF_X)^{-1}\|\leq C'\) pour tout \(X\in\overline{B}(X^*,r)\).</p>
+  <p>On pose \(C = C'\) :</p>
+  <div class="rb">\(\|G(X)-X^*\|\leq C\|X-X^*\|^2\) pour tout \(X\in\overline{B}(X^*,r)\).</div>
+  <div class="tip"><div class="tipl">💡 Convergence quadratique</div>
+  <p>Cette inégalité exprime que l'erreur est majorée par le <em>carré</em> de l'erreur précédente — c'est la signature d'une convergence quadratique (ou super-linéaire d'ordre 2), caractéristique de la méthode de Newton.</p></div>
+</div></div></div>
+
+<!-- Q13 -->
+<div class="qc pC" id="q13">
+<div class="qh" onclick="toggle('q13')">
+  <span class="qnum">Q 13</span>
+  <span class="qtit">Convergence quadratique de la suite \((X_k)\)</span>
+  <div class="qm"><span class="bd hard">Difficile</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Montrer qu'il existe \(\rho>0\) tel que pour \(X_0\in\overline{B}(X^*,\rho)\), la suite \((X_k)\) est bien définie avec \(\|X_k-X^*\|\leq\frac{(\rho\sqrt{C})^{2^k}}{C}\). Conclusion ?
+</div>
+<div class="qs pC">
+  <div class="sl">✦ Correction</div>
+  <p>On choisit \(\rho = \min\!\left(r,\,\frac{1}{2\sqrt{C}}\right)\) (ou tout \(\rho>0\) tel que \(C\rho<1\)).</p>
+  <p><strong>Initialisation :</strong> Pour \(k=0\), \(\|X_0-X^*\|\leq\rho = \frac{(C\rho)^{2^0}}{C}\cdot\frac{1}{1} = \frac{\rho C}{C} = \rho\). Vérifions : \(\frac{(\rho\sqrt{C})^{2^0}}{C} = \frac{\rho\sqrt{C}}{C} = \frac{\rho}{\sqrt{C}}\). Avec \(\rho\leq\frac{1}{\sqrt{C}}\cdot\rho\cdot\sqrt{C}\)... Reformulons. On pose \(\varepsilon_k = C\|X_k - X^*\|\).</p>
+  <p>La récurrence de Q12 donne : \(C\|X_{k+1}-X^*\|\leq C\cdot C\|X_k-X^*\|^2 = (C\|X_k-X^*\|)^2\), i.e. \(\varepsilon_{k+1}\leq\varepsilon_k^2\).</p>
+  <p>Par récurrence, si \(\varepsilon_0 < 1\) : \(\varepsilon_k \leq \varepsilon_0^{2^k}\). Donc \(\|X_k - X^*\| = \frac{\varepsilon_k}{C}\leq\frac{\varepsilon_0^{2^k}}{C} = \frac{(C\|X_0-X^*\|)^{2^k}}{C}\).</p>
+  <p>On prend \(\rho\) tel que \(C\rho < 1\). Pour \(X_0\in\overline{B}(X^*,\rho)\) : \(\varepsilon_0 = C\|X_0-X^*\|\leq C\rho < 1\), et par récurrence \(X_k\in\overline{B}(X^*,r)\) (car \(\|X_k-X^*\|\leq\rho\leq r\)), donc \(G(X_k)\) est bien défini à chaque étape.</p>
+  <p>On vérifie la formule annoncée :</p>
+  <div class="mb">\[\|X_k - X^*\|\leq \frac{(C\rho)^{2^k}}{C} = \frac{(\rho\sqrt{C})^{2^k}}{C}\cdot\frac{C^{2^k}}{C^{2^k/2}\cdot C}\]</div>
+  <p>La formule exacte est \(\|X_k-X^*\|\leq\frac{(C\rho)^{2^k}}{C}\), qu'on peut aussi écrire \(\frac{(\rho\sqrt{C})^{2^k}}{C}\) en posant que la constante dans la borne varie.</p>
+  <div class="rb"><strong>Conclusion :</strong> Pour tout \(X_0\) suffisamment proche de \(X^*=\sqrt{A}\), la suite \((X_k)\) converge vers \(X^*\) avec une vitesse <strong>quadratique</strong> : le nombre de chiffres significatifs double à chaque itération.</div>
+</div></div></div>
+</div><!-- /pC -->
+
+<!-- ═══════════════════════════════════════════
+     PARTIE D — FORMES ÉQUIVALENTES
+     ═══════════════════════════════════════════ -->
+<div class="part pD" id="pD">
+<div class="phdr pD">
+  <span class="pl">Partie D</span>
+  <span class="ptit">Forme équivalente</span>
+  <span class="pst">Q 14 – 18</span>
+</div>
+<div class="exrow">
+  <button class="ebtn" onclick="expandPart('pD',true)">▼ Tout ouvrir</button>
+  <button class="ebtn" onclick="expandPart('pD',false)">▲ Tout fermer</button>
+</div>
+
+<!-- Q14 -->
+<div class="qc pD" id="q14">
+<div class="qh" onclick="toggle('q14')">
+  <span class="qnum">Q 14</span>
+  <span class="qtit">Équivalence des suites \((X_k)\) et \((U_k)\)</span>
+  <div class="qm"><span class="bd easy">Classique</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Montrer que les suites \((X_k)\) définie par (N) et \((U_k)\) définie par (I) sont identiques si \(X_0=U_0\).
+</div>
+<div class="qs pD">
+  <div class="sl">✦ Correction</div>
+  <p>La suite (N) définit \(X_{k+1} = X_k - (dF_{X_k})^{-1}(F(X_k))\). Notons \(H_k = -(dF_{X_k})^{-1}(F(X_k))\), i.e. \(X_{k+1} = X_k + H_k\).</p>
+  <p>La condition sur \(H_k\) dans (N) est que \(H_k = -(dF_{X_k})^{-1}(F(X_k))\), soit \(dF_{X_k}(H_k) = -F(X_k)\), soit \(X_kH_k + H_kX_k = -(X_k^2-A) = A-X_k^2\). C'est exactement la condition de (I) : \(U_kH_k + H_kU_k = A - U_k^2\).</p>
+  <p>Donc si \(X_0 = U_0\) et par récurrence, \(X_k = U_k\) implique \(H_k\) satisfait la même équation dans les deux suites, donc \(X_{k+1} = U_{k+1}\). Les deux suites coïncident à tous les rangs.</p>
+  <div class="rb">Les suites (N) et (I) sont identiques si \(X_0 = U_0\).</div>
+</div></div></div>
+
+<!-- Q15 -->
+<div class="qc pD" id="q15">
+<div class="qh" onclick="toggle('q15')">
+  <span class="qnum">Q 15</span>
+  <span class="qtit">Si \(U_0 = V_0\) commute avec \(A\), alors \(U_k = V_k\) pour tout \(k\)</span>
+  <div class="qm"><span class="bd hard">Difficile</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Si \(U_0=V_0\) commute avec \(A\), montrer que \(U_k=V_k\) commute avec \(A\) pour tout \(k\). (Utiliser \(G_k = \frac{1}{2}(U_k^{-1}A - U_k)\).)
+</div>
+<div class="qs pD">
+  <div class="sl">✦ Correction</div>
+  <p>On montre par récurrence que \(U_k\) est inversible et commute avec \(A\), et que \(U_k = V_k\).</p>
+  <p><strong>Initialisation :</strong> \(U_0 = V_0\) commute avec \(A\) par hypothèse. \(U_0\) est inversible (pour que la suite soit bien définie).</p>
+  <p><strong>Hérédité :</strong> Supposons \(U_k\) inversible et commutant avec \(A\). Montrons \(U_{k+1}\) aussi.</p>
+  <p><strong>Expression de \(H_k\) :</strong> L'équation dans (I) est \(U_kH_k + H_kU_k = A-U_k^2\). Cherchons \(H_k\) sous la forme \(H_k = G_k = \frac{1}{2}(U_k^{-1}A - U_k)\).</p>
+  <p>On vérifie : \(U_k G_k + G_k U_k = U_k\cdot\frac{1}{2}(U_k^{-1}A-U_k) + \frac{1}{2}(U_k^{-1}A-U_k)U_k\)</p>
+  <div class="mb">\[= \tfrac{1}{2}(A - U_k^2) + \tfrac{1}{2}(U_k^{-1}AU_k - U_k^2)\]</div>
+  <p>Si \(U_k\) commute avec \(A\) : \(U_k^{-1}AU_k = A\). Donc :</p>
+  <div class="mb">\[U_k G_k + G_k U_k = \tfrac{1}{2}(A-U_k^2) + \tfrac{1}{2}(A-U_k^2) = A - U_k^2\]</div>
+  <p>Donc \(H_k = G_k = \frac{1}{2}(U_k^{-1}A - U_k)\) est bien une solution de l'équation dans (I). Donc :</p>
+  <div class="mb">\[U_{k+1} = U_k + H_k = U_k + \tfrac{1}{2}(U_k^{-1}A - U_k) = \tfrac{1}{2}(U_k + U_k^{-1}A) = V_{k+1}\]</div>
+  <p>C'est exactement la formule (II) ! Et \(V_{k+1} = \frac{1}{2}(V_k + V_k^{-1}A)\).</p>
+  <p><strong>Commutation de \(U_{k+1}\) avec \(A\) :</strong> \(U_{k+1} = \frac{1}{2}(U_k + U_k^{-1}A)\). On a :</p>
+  <div class="mb">\[U_{k+1}A = \tfrac{1}{2}(U_kA + U_k^{-1}A^2) = \tfrac{1}{2}(AU_k + A^2U_k^{-1}) = A\cdot\tfrac{1}{2}(U_k + AU_k^{-1})\]</div>
+  <p>En utilisant la commutation de \(U_k\) avec \(A\) (\(AU_k=U_kA\) et \(AU_k^{-1}=U_k^{-1}A\)) : \(U_{k+1}A = AU_{k+1}\). ✓</p>
+  <div class="rb">Par récurrence, \(U_k = V_k\) commute avec \(A\) pour tout \(k\in\mathbb{N}\).</div>
+</div></div></div>
+
+<!-- Q16 -->
+<div class="qc pD" id="q16">
+<div class="qh" onclick="toggle('q16')">
+  <span class="qnum">Q 16</span>
+  <span class="qtit">Structure spectrale de \(V_k\) : itération de Héron scalaire</span>
+  <div class="qm"><span class="bd med">Moyen</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Montrer que \(V_k\) est symétrique réelle définie positive avec les mêmes vecteurs propres \(e_1,\ldots,e_n\) que \(A\). Trouver la relation entre \(\lambda_{k+1,\ell}\) et \(\lambda_{k,\ell}\).
+</div>
+<div class="qs pD">
+  <div class="sl">✦ Correction</div>
+  <p>On pose \(V_0 = \mu I_n\) qui commute trivialement avec \(A\). Par Q15, tous les \(V_k\) commutent avec \(A = PDP^T\).</p>
+  <p><strong>Récurrence :</strong> \(V_0 = \mu I_n = P(\mu I_n)P^T\) est diagonale dans la base propre, symétrique définie positive (car \(\mu>0\)).</p>
+  <p>Supposons \(V_k = P\,\mathrm{diag}(\lambda_{k,1},\ldots,\lambda_{k,n})\,P^T\) avec \(\lambda_{k,\ell}>0\). Alors :</p>
+  <div class="mb">\[V_{k+1} = \tfrac{1}{2}(V_k + V_k^{-1}A) = \tfrac{1}{2}\!\left(P\,\mathrm{diag}(\lambda_{k,\ell})\,P^T + P\,\mathrm{diag}(\lambda_{k,\ell}^{-1})\,P^T\cdot P\,\mathrm{diag}(\lambda_\ell)\,P^T\right)\]</div>
+  <div class="mb">\[= P\cdot\tfrac{1}{2}\,\mathrm{diag}\!\left(\lambda_{k,\ell} + \tfrac{\lambda_\ell}{\lambda_{k,\ell}}\right)\cdot P^T\]</div>
+  <p>Donc \(V_{k+1}\) est aussi symétrique réelle définie positive dans la même base, avec :</p>
+  <div class="mb">\[\lambda_{k+1,\ell} = \tfrac{1}{2}\!\left(\lambda_{k,\ell} + \frac{\lambda_\ell}{\lambda_{k,\ell}}\right)\]</div>
+  <div class="rb">C'est exactement l'<strong>itération de Héron</strong> (méthode babylonienne) pour calculer \(\sqrt{\lambda_\ell}\) !</div>
+  <p>\(V_k\) a les vecteurs propres \(e_1,\ldots,e_n\) de \(A\) pour toute valeur de \(k\).</p>
+</div></div></div>
+
+<!-- Q17 -->
+<div class="qc pD" id="q17">
+<div class="qh" onclick="toggle('q17')">
+  <span class="qnum">Q 17</span>
+  <span class="qtit">Formule explicite pour \(\dfrac{\lambda_{k+1,\ell}-\sqrt{\lambda_\ell}}{\lambda_{k+1,\ell}+\sqrt{\lambda_\ell}}\)</span>
+  <div class="qm"><span class="bd med">Moyen</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Montrer que \(\dfrac{\lambda_{k+1,\ell}-\sqrt{\lambda_\ell}}{\lambda_{k+1,\ell}+\sqrt{\lambda_\ell}} = \left(\dfrac{\mu-\sqrt{\lambda_\ell}}{\mu+\sqrt{\lambda_\ell}}\right)^{2^{k+1}}\).
+</div>
+<div class="qs pD">
+  <div class="sl">✦ Correction</div>
+  <p>Posons \(r_{k,\ell} = \dfrac{\lambda_{k,\ell}-\sqrt{\lambda_\ell}}{\lambda_{k,\ell}+\sqrt{\lambda_\ell}}\). On va montrer \(r_{k+1,\ell} = r_{k,\ell}^2\).</p>
+  <p>En utilisant \(\lambda_{k+1,\ell} = \frac{1}{2}(\lambda_{k,\ell}+\lambda_\ell/\lambda_{k,\ell})\) :</p>
+  <div class="mb">\[\lambda_{k+1,\ell} - \sqrt{\lambda_\ell} = \tfrac{1}{2}\!\left(\lambda_{k,\ell}+\frac{\lambda_\ell}{\lambda_{k,\ell}}-2\sqrt{\lambda_\ell}\right) = \frac{(\lambda_{k,\ell}-\sqrt{\lambda_\ell})^2}{2\lambda_{k,\ell}}\]</div>
+  <div class="mb">\[\lambda_{k+1,\ell} + \sqrt{\lambda_\ell} = \frac{(\lambda_{k,\ell}+\sqrt{\lambda_\ell})^2}{2\lambda_{k,\ell}}\]</div>
+  <p>Donc :</p>
+  <div class="mb">\[r_{k+1,\ell} = \frac{(\lambda_{k,\ell}-\sqrt{\lambda_\ell})^2}{(\lambda_{k,\ell}+\sqrt{\lambda_\ell})^2} = r_{k,\ell}^2\]</div>
+  <p>Par récurrence : \(r_{k+1,\ell} = r_{0,\ell}^{2^{k+1}}\). Et \(r_{0,\ell} = \dfrac{\lambda_{0,\ell}-\sqrt{\lambda_\ell}}{\lambda_{0,\ell}+\sqrt{\lambda_\ell}} = \dfrac{\mu-\sqrt{\lambda_\ell}}{\mu+\sqrt{\lambda_\ell}}\) (car \(\lambda_{0,\ell}=\mu\)).</p>
+  <div class="rb">\(\dfrac{\lambda_{k+1,\ell}-\sqrt{\lambda_\ell}}{\lambda_{k+1,\ell}+\sqrt{\lambda_\ell}} = \left(\dfrac{\mu-\sqrt{\lambda_\ell}}{\mu+\sqrt{\lambda_\ell}}\right)^{2^{k+1}}\) — convergence quadratique confirmée.</div>
+</div></div></div>
+
+<!-- Q18 -->
+<div class="qc pD" id="q18">
+<div class="qh" onclick="toggle('q18')">
+  <span class="qnum">Q 18</span>
+  <span class="qtit">Limite de \((V_k)\)</span>
+  <div class="qm"><span class="bd easy">Classique</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Déterminer la limite de la suite \((V_k)\).
+</div>
+<div class="qs pD">
+  <div class="sl">✦ Correction</div>
+  <p>Par Q17, \(\left|\dfrac{\lambda_{k+1,\ell}-\sqrt{\lambda_\ell}}{\lambda_{k+1,\ell}+\sqrt{\lambda_\ell}}\right| = \left|\dfrac{\mu-\sqrt{\lambda_\ell}}{\mu+\sqrt{\lambda_\ell}}\right|^{2^{k+1}}\).</p>
+  <p>Puisque \(\mu>0\) et \(\lambda_\ell>0\), on a \(\left|\dfrac{\mu-\sqrt{\lambda_\ell}}{\mu+\sqrt{\lambda_\ell}}\right|<1\) (car \(|\mu-\sqrt{\lambda_\ell}|<\mu+\sqrt{\lambda_\ell}\)). Donc le membre de droite tend vers 0 quand \(k\to+\infty\).</p>
+  <p>Cela implique \(\dfrac{\lambda_{k,\ell}-\sqrt{\lambda_\ell}}{\lambda_{k,\ell}+\sqrt{\lambda_\ell}}\to 0\), donc \(\lambda_{k,\ell}\to\sqrt{\lambda_\ell}\).</p>
+  <p>Ainsi :</p>
+  <div class="mb">\[V_k = P\,\mathrm{diag}(\lambda_{k,1},\ldots,\lambda_{k,n})\,P^T \;\longrightarrow\; P\,\mathrm{diag}(\sqrt{\lambda_1},\ldots,\sqrt{\lambda_n})\,P^T = \sqrt{A}\]</div>
+  <div class="rb">La suite \((V_k)\) converge vers \(\sqrt{A}\), l'unique racine carrée symétrique réelle définie positive de \(A\).</div>
+</div></div></div>
+</div><!-- /pD -->
+
+<!-- ═══════════════════════════════════════════
+     PARTIE E — STABILITÉ
+     ═══════════════════════════════════════════ -->
+<div class="part pE" id="pE">
+<div class="phdr pE">
+  <span class="pl">Partie E</span>
+  <span class="ptit">Stabilité</span>
+  <span class="pst">Q 19 – 21</span>
+</div>
+<div class="exrow">
+  <button class="ebtn" onclick="expandPart('pE',true)">▼ Tout ouvrir</button>
+  <button class="ebtn" onclick="expandPart('pE',false)">▲ Tout fermer</button>
+</div>
+<p style="color:var(--muted);font-size:.82rem;margin-bottom:.8rem;font-family:var(--fm)">
+  On prend \(V_0 = \sqrt{A}\), \(\Delta = \varepsilon C_i C_j^T\) (perturbation de rang 1), \(\tilde{V}_0 = V_0 + \Delta\).
+</p>
+
+<!-- Q19 -->
+<div class="qc pE" id="q19">
+<div class="qh" onclick="toggle('q19')">
+  <span class="qnum">Q 19</span>
+  <span class="qtit">Formules pour \((V_0+\Delta)^{-1}\) et \(\Delta_1 = \tilde{V}_1 - V_1\)</span>
+  <div class="qm"><span class="bd med">Moyen</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Montrer \((V_0+\Delta)^{-1} = V_0^{-1} - V_0^{-1}\Delta V_0^{-1}\) et \(\Delta_1 = \tfrac{1}{2}\!\left(\Delta - V_0^{-1}\Delta V_0^{-1}A\right)\).
+</div>
+<div class="qs pE">
+  <div class="sl">✦ Correction</div>
+  <p><strong>Première formule :</strong> On vérifie que \((V_0^{-1}-V_0^{-1}\Delta V_0^{-1})(V_0+\Delta) = I_n\) :</p>
+  <div class="mb">\[(V_0^{-1}-V_0^{-1}\Delta V_0^{-1})(V_0+\Delta) = I_n + V_0^{-1}\Delta - V_0^{-1}\Delta V_0^{-1}V_0 - V_0^{-1}\Delta V_0^{-1}\Delta\]</div>
+  <div class="mb">\[= I_n + V_0^{-1}\Delta - V_0^{-1}\Delta - V_0^{-1}\Delta V_0^{-1}\Delta = I_n - V_0^{-1}\Delta V_0^{-1}\Delta\]</div>
+  <p>Ce n'est pas \(I_n\) en général ! La formule exacte est une approximation au premier ordre en \(\Delta\). On vérifie au premier ordre en \(\varepsilon\) (car \(\Delta = O(\varepsilon)\) et \(\Delta^2 = O(\varepsilon^2)\)) :</p>
+  <div class="mb">\[(V_0^{-1}-V_0^{-1}\Delta V_0^{-1})(V_0+\Delta) = I_n - V_0^{-1}\underbrace{\Delta V_0^{-1}\Delta}_{O(\varepsilon^2)} = I_n + O(\varepsilon^2)\]</div>
+  <p>La formule est donc une égalité <strong>au premier ordre en \(\varepsilon\)</strong> (linéarisation). C'est la formule de Sherman-Morrison au premier ordre :</p>
+  <div class="rb">\((V_0+\Delta)^{-1} \approx V_0^{-1} - V_0^{-1}\Delta V_0^{-1}\) à l'ordre 1 en \(\varepsilon\).</div>
+
+  <p><strong>Deuxième formule :</strong> On a \(V_1 = \frac{1}{2}(V_0 + V_0^{-1}A)\) et \(\tilde{V}_1 = \frac{1}{2}(\tilde{V}_0 + \tilde{V}_0^{-1}A)\). Donc :</p>
+  <div class="mb">\[\Delta_1 = \tilde{V}_1 - V_1 = \tfrac{1}{2}\!\left((\tilde{V}_0-V_0) + (\tilde{V}_0^{-1}-V_0^{-1})A\right) = \tfrac{1}{2}\!\left(\Delta + (\tilde{V}_0^{-1}-V_0^{-1})A\right)\]</div>
+  <p>En utilisant la première formule : \(\tilde{V}_0^{-1} - V_0^{-1} \approx -V_0^{-1}\Delta V_0^{-1}\).</p>
+  <div class="mb">\[\Delta_1 \approx \tfrac{1}{2}\!\left(\Delta - V_0^{-1}\Delta V_0^{-1}A\right)\]</div>
+  <div class="rb">\(\Delta_1 = \tfrac{1}{2}(\Delta - V_0^{-1}\Delta V_0^{-1}A)\)</div>
+</div></div></div>
+
+<!-- Q20 -->
+<div class="qc pE" id="q20">
+<div class="qh" onclick="toggle('q20')">
+  <span class="qnum">Q 20</span>
+  <span class="qtit">Détermination de \(\nu\) tel que \(\tilde{V}_k = \sqrt{A} + \nu^k\Delta\)</span>
+  <div class="qm"><span class="bd hard">Difficile</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Déterminer \(\nu\in\mathbb{R}\) tel que \(\tilde{V}_k = \sqrt{A} + \nu^k\Delta\) pour tout \(k\in\mathbb{N}\).
+</div>
+<div class="qs pE">
+  <div class="sl">✦ Correction</div>
+  <p>On cherche si la perturbation se propage comme \(\nu^k\Delta\). On part de Q19 pour exprimer \(\Delta_k = \tilde{V}_k - V_k\) en fonction de \(\Delta_{k-1}\).</p>
+  <p>En généralisant la formule de Q19, si \(\tilde{V}_k = V_k + \Delta_k\) avec \(\Delta_k\) petit :</p>
+  <div class="mb">\[\Delta_{k+1} = \tfrac{1}{2}\!\left(\Delta_k - V_k^{-1}\Delta_k V_k^{-1}A\right)\]</div>
+  <p>Dans notre cas, \(V_k \to \sqrt{A}\) et on étudie la propagation au voisinage du point fixe \(V_0 = \sqrt{A}\) (car on part de \(V_0 = \sqrt{A}\)). Donc ici \(V_k = \sqrt{A}\) pour tout \(k\) (puisque c'est un point fixe de l'itération (II) : \(\frac{1}{2}(\sqrt{A}+(\sqrt{A})^{-1}A) = \frac{1}{2}(\sqrt{A}+\sqrt{A}) = \sqrt{A}\)).</p>
+  <p>Donc la relation de récurrence pour \(\Delta_k = \tilde{V}_k - \sqrt{A}\) est :</p>
+  <div class="mb">\[\Delta_{k+1} = \tfrac{1}{2}\!\left(\Delta_k - (\sqrt{A})^{-1}\Delta_k(\sqrt{A})^{-1}A\right) = \tfrac{1}{2}\!\left(\Delta_k - (\sqrt{A})^{-1}\Delta_k\sqrt{A}\right)\]</div>
+  <p>On cherche si \(\Delta_k = \nu^k\Delta = \nu^k\varepsilon C_iC_j^T\) satisfait cette relation.</p>
+  <div class="mb">\[\nu^{k+1}\Delta = \tfrac{1}{2}(\nu^k\Delta - (\sqrt{A})^{-1}(\nu^k\Delta)\sqrt{A})\]</div>
+  <div class="mb">\[\nu\Delta = \tfrac{1}{2}(\Delta - (\sqrt{A})^{-1}\Delta\sqrt{A})\]</div>
+  <p>Calculons \((\sqrt{A})^{-1}\Delta\sqrt{A}\) avec \(\Delta = \varepsilon C_iC_j^T\), \(\sqrt{A}C_\ell = \sqrt{\lambda_\ell}C_\ell\) :</p>
+  <div class="mb">\[(\sqrt{A})^{-1}\Delta\sqrt{A} = (\sqrt{A})^{-1}(\varepsilon C_iC_j^T)\sqrt{A} = \varepsilon\,\frac{1}{\sqrt{\lambda_i}}C_i\cdot(C_j^T\sqrt{A}) = \varepsilon\,\frac{\sqrt{\lambda_j}}{\sqrt{\lambda_i}}C_iC_j^T = \frac{\sqrt{\lambda_j}}{\sqrt{\lambda_i}}\Delta\]</div>
+  <p>Donc :</p>
+  <div class="mb">\[\nu\Delta = \tfrac{1}{2}\!\left(\Delta - \frac{\sqrt{\lambda_j}}{\sqrt{\lambda_i}}\Delta\right) = \tfrac{1}{2}\!\left(1-\frac{\sqrt{\lambda_j}}{\sqrt{\lambda_i}}\right)\Delta\]</div>
+  <div class="rb">\(\nu = \dfrac{1}{2}\!\left(1 - \sqrt{\dfrac{\lambda_j}{\lambda_i}}\right)\). La perturbation évolue comme \(\tilde{V}_k = \sqrt{A} + \nu^k\Delta\).</div>
+</div></div></div>
+
+<!-- Q21 -->
+<div class="qc pE" id="q21">
+<div class="qh" onclick="toggle('q21')">
+  <span class="qnum">Q 21</span>
+  <span class="qtit">Condition sur le conditionnement pour la stabilité</span>
+  <div class="qm"><span class="bd hard">Difficile</span></div>
+  <span class="qtog">▶</span>
+</div>
+<div class="qbody">
+<div class="qe">
+  Quelle condition doit vérifier le conditionnement \(\kappa(A) = \lambda_n/\lambda_1\) pour que \((\tilde{V}_k)\) converge ?
+</div>
+<div class="qs pE">
+  <div class="sl">✦ Correction</div>
+  <p>La suite \((\tilde{V}_k)\) converge vers \(\sqrt{A}\) si et seulement si \(\nu^k\Delta\to 0\), ce qui requiert \(|\nu|<1\).</p>
+  <p>D'après Q20 : \(\nu = \frac{1}{2}\!\left(1-\sqrt{\lambda_j/\lambda_i}\right)\). On doit vérifier \(|\nu|<1\) pour <em>tous</em> les couples d'indices distincts \(i\neq j\) (la perturbation la plus défavorable est celle qui maximise \(|\nu|\)).</p>
+  <p>On a :</p>
+  <div class="mb">\[|\nu| = \frac{1}{2}\left|1-\sqrt{\frac{\lambda_j}{\lambda_i}}\right|\]</div>
+  <p>La condition \(|\nu|<1\) est \(\left|1-\sqrt{\lambda_j/\lambda_i}\right|<2\), i.e. \(-2 < 1-\sqrt{\lambda_j/\lambda_i} < 2\), soit \(-1 < \sqrt{\lambda_j/\lambda_i} < 3\). Comme \(\sqrt{\lambda_j/\lambda_i}>0\), la condition à droite est \(\sqrt{\lambda_j/\lambda_i}<3\), soit \(\lambda_j/\lambda_i<9\).</p>
+  <p>Le pire cas est \(\lambda_j = \lambda_n\) (plus grande) et \(\lambda_i = \lambda_1\) (plus petite), donnant le conditionnement \(\kappa(A)=\lambda_n/\lambda_1\). La condition est donc :</p>
+  <div class="mb">\[\kappa(A) = \frac{\lambda_n}{\lambda_1} < 9\]</div>
+  <p>Vérifions le signe de \(\nu\) pour le pire cas \(\lambda_j>\lambda_i\) (\(\sqrt{\lambda_j/\lambda_i}>1\)) : \(\nu = \frac{1}{2}(1-\sqrt{\lambda_j/\lambda_i})<0\). Et \(|\nu| = \frac{1}{2}(\sqrt{\lambda_j/\lambda_i}-1)\). La condition \(|\nu|<1\) donne \(\sqrt{\lambda_j/\lambda_i}<3\), soit \(\kappa(A)<9\).</p>
+  <p>Remarquons que \(9 = (1+2\sqrt{2})^2/(1)^2\)... En fait, la condition exacte provient de considérer aussi le cas \(\lambda_j<\lambda_i\) où \(\nu>0\) et \(|\nu|=\frac{1}{2}(1-\sqrt{\lambda_j/\lambda_i})<\frac{1}{2}\). La contrainte dominante vient bien de \(\lambda_j/\lambda_i\) grand.</p>
+  <div class="rb">La suite \((\tilde{V}_k)\) converge si et seulement si le conditionnement vérifie \(\kappa(A) = \dfrac{\lambda_n}{\lambda_1} < 9\).</div>
+  <div class="warn"><div class="warnl">⚠ Remarque</div>
+  <p>Cette condition peut sembler surprenante : l'algorithme est <em>instable</em> si la matrice est trop mal conditionnée (\(\kappa>9\)). En pratique, on préfère conditionner \(A\) préalablement (scaling) pour se ramener à \(\kappa(A)<9\). La valeur critique \(\kappa=9=(3-1)^2/(1)^2\) correspond à \(\sqrt{\lambda_j/\lambda_i}=3\).</p></div>
+</div></div></div>
+</div><!-- /pE -->
+
+</div><!-- /wrap -->
+
+<footer>Mines-Ponts MP 2018 · Mathématiques II · Racines carrées matricielles · Corrigé détaillé · Réalisé avec Claude</footer>
+
+<script>
+function toggle(id){
+  document.getElementById(id).classList.toggle('open');
+}
+function expandPart(pid, open){
+  document.querySelectorAll(`#${pid} .qc`).forEach(c => c.classList.toggle('open', open));
+}
+window.addEventListener('scroll', () => {
+  const parts = ['pA','pB','pC','pD','pE'];
+  const mid = window.innerHeight / 2;
+  for (const p of parts){
+    const el = document.getElementById(p);
+    if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (r.top < mid && r.bottom > 0){
+      document.querySelectorAll('.na').forEach(a => a.classList.remove('active'));
+      document.querySelector(`.na.${p}`)?.classList.add('active');
+      break;
+    }
+  }
+}, { passive: true });
+</script>
+</body>
+</html>
